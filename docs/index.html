@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poison-3DGS</title>
+<meta name="description" content="Characterizing Detectability in 3DGS Poisoning: A Stage-wise Benchmark. ICLR 2027. 100 clean base scenes, 1,253 poisoned variants, five attacks and 15 detectors across four stages of the 3D Gaussian Splatting pipeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#15181e;--soft:#59606c;--line:#e2e4e8;--navy:#0f2350;--blue:#24489f;--red:#d2402b;--serif:"Newsreader",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Inter",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid #e9a23b;outline-offset:3px}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.2vw,58px);line-height:1.08}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.15}
+h3{font:500 22px/1.25 var(--serif);margin:0 0 8px}
+p{margin:0}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:max(16px,3vw)}
+section{padding-block:clamp(48px,7vw,92px)}
+.lead{color:var(--soft);max-width:62ch;margin-top:14px;font-size:17.5px}
+.mid{text-align:center}.mid .lead{margin-inline:auto}
+
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:56px}
+.bar b{font:600 20px var(--serif)}
+.bar nav{display:flex;gap:26px}.bar nav a{color:var(--ink);text-decoration:none;font-size:15px;padding-block:12px}.bar nav a:hover{color:var(--blue)}
+
+.hero{padding-top:clamp(44px,6vw,80px);padding-bottom:0;text-align:center}
+.venue{font:500 21px var(--serif);color:var(--red);margin-bottom:16px}
+.hero h1{max-width:17em;margin-inline:auto}
+.authors{margin:28px auto 0;max-width:820px;font-size:18px;font-weight:500;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px}
+sup{font-size:.66em;font-weight:400;color:var(--soft);margin-left:2px;line-height:0}
+.aff{margin:12px auto 0;max-width:860px;font-size:15px;color:var(--soft);display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+.links a{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 21px;border-radius:23px;background:var(--navy);color:#fff;font-weight:500;font-size:15.5px;text-decoration:none}
+.links a:hover{background:var(--blue)}
+.links svg{width:18px;height:18px;fill:currentColor;flex:none}
+.logos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:24px clamp(32px,5vw,64px);margin:42px auto 0}
+.logos img{height:54px;width:auto}.logos .sutd{height:58px}.logos .uit{height:64px}.logos .astar{height:62px}
+
+.view{margin-top:clamp(40px,5vw,60px)}
+.cmp{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#ddd;--x:50%;user-select:none}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 88%}
+.cmp .top{clip-path:inset(0 0 0 var(--x))}
+.cmp .rule{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.cmp .rule::after{content:"";position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46' fill='none' stroke='%230f2350' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 16l-7 7 7 7M28 16l7 7-7 7'/%3E%3C/svg%3E");box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.cmp:focus-within{outline:3px solid #e9a23b;outline-offset:3px}
+.tag{position:absolute;top:16px;padding:5px 13px;border-radius:15px;font-size:14px;font-weight:500;color:#fff;pointer-events:none}
+.tag.c{left:16px;background:var(--navy)}.tag.p{right:16px;background:var(--red)}
+.picks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:14px;align-items:start}
+.picks button{padding:0;border:0;background:none;cursor:pointer;text-align:left;font:inherit;color:var(--soft);font-size:14px;line-height:1.35}
+.picks img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;margin-bottom:7px;opacity:.72}
+.picks button:hover img,.picks [aria-pressed=true] img{opacity:1}
+.picks [aria-pressed=true]{color:var(--ink);font-weight:500}.picks [aria-pressed=true] img{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--red)}
+.cap{font-size:15px;color:var(--soft);margin:18px auto 0;max-width:78ch}
+
+.abs{max-width:780px;margin-inline:auto}.abs h2{text-align:center;margin-bottom:22px}.abs p{text-align:left;line-height:1.75}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:clamp(36px,5vw,56px) 0 0;border-block:1px solid var(--line)}
+.facts div{padding:24px 10px;text-align:center}.facts div+div{border-left:1px solid var(--line)}
+.facts dd{margin:0;font:500 clamp(36px,4.6vw,54px)/1.05 var(--serif);color:var(--navy)}.facts dt{font-size:15px;color:var(--soft);margin-top:6px}
+.fig{margin:36px 0 0}
+
+.navy{background:var(--navy);color:#fff}.navy .lead,.navy .cap{color:#c3cde4}
+#plot{display:block;width:100%;height:430px;margin-top:34px;font-family:"Inter",system-ui,sans-serif}
+.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px;padding-top:34px;border-top:1px solid #3b4f80}
+.finds p{color:#d5dcec;font-size:16px}
+
+.atk{margin:36px 0 0;border-top:1px solid var(--ink)}
+.atk li{display:grid;grid-template-columns:190px minmax(0,1fr) 190px 110px;gap:8px 28px;align-items:baseline;padding:17px 0;border-bottom:1px solid var(--line)}
+ul{list-style:none;padding:0}
+.atk b{font:500 21px var(--serif)}.atk span{color:var(--soft);font-size:15.5px}.atk em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+
+.scroll{overflow-x:auto;margin-top:30px}
+table{border-collapse:collapse;width:100%;min-width:700px;font-size:15.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+thead th{font-weight:600;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink)}
+tr.s td{border-top:1px solid #c5c9d1}tbody tr:last-child td{border-bottom:1.5px solid var(--ink)}
+td.st{color:var(--soft)}td.top{font-weight:600;color:var(--red)}td.x{color:#717885}
+pre{background:#f5f5f4;padding:22px;overflow-x:auto;font-size:14px;line-height:1.6;border-radius:8px;margin:24px 0 0;text-align:left}
+.copy{font:500 15.5px "Inter",system-ui,sans-serif;min-height:46px;padding:0 21px;border:0;border-radius:23px;background:var(--navy);color:#fff;cursor:pointer;margin-top:16px}.copy:hover{background:var(--blue)}
+footer{border-top:1px solid var(--line);padding-block:34px;font-size:15px;color:var(--soft);text-align:center}
+@media(max-width:760px){
+.bar nav{gap:18px}.bar nav .opt{display:none}
+.logos{gap:22px 34px}.logos img{height:42px}.logos .sutd{height:46px}.logos .uit{height:50px}.logos .astar{height:48px}
+.cmp{aspect-ratio:4/3;border-radius:6px}.picks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(3){border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}
+.finds{grid-template-columns:1fr;gap:26px}
+.atk li{grid-template-columns:minmax(0,1fr) auto}.atk .d{grid-column:1/-1;order:3}.atk .w{grid-column:1/-1;order:4}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><b>Poison-3DGS</b><nav aria-label="Sections"><a class="opt" href="#abstract">Abstract</a><a href="#findings">Findings</a><a class="opt" href="#attacks">Attacks</a><a href="#results">Results</a><a href="#cite">Cite</a></nav></div></div>
+<main>
+<section class="hero"><div class="wrap">
+<p class="venue">ICLR 2027</p>
+<h1>Characterizing Detectability in 3DGS Poisoning: A Stage-wise Benchmark</h1>
+<p class="authors"><span>Quoc-Anh Bui-Huynh<sup>1,2,3</sup></span><span>Thanh Duc Ngo<sup>2,3</sup></span><span>Xue Geng<sup>4</sup></span><span>Kaixin Xu<sup>4</sup></span><span>Wang Zhe<sup>4</sup></span><span>Xulei Yang<sup>4</sup></span><span>Ngai-Man Cheung<sup>1,*</sup></span></p>
+<p class="aff"><span><sup>1</sup> Temasek Laboratories, Singapore University of Technology and Design</span><span><sup>2</sup> Vietnam National University, Ho Chi Minh City</span><span><sup>3</sup> University of Information Technology, VNU-HCM</span><span><sup>4</sup> Agency for Science, Technology, and Research (A*STAR)</span><span><sup>*</sup> Corresponding author</span></p>
+<nav class="links" aria-label="Project links">
+<a href="https://arxiv.org/abs/2606.03499"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.8V9h5.2zM8 13v1.6h8V13zm0 4v1.6h8V17z"/></svg>Paper</a>
+<a href="https://github.com/bhqanhuit/Poison-3DGS"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+<a href="https://huggingface.co/datasets/anonymous-user-submission/Poison-3DGS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4.6 0 8 1.4 8 3.2S16.600 8.400 12 8.400 4 7 4 5.200 7.400 2 12 2zM4 8c1.700 1.300 4.700 2 8 2s6.300-.7 8-2v4c0 1.800-3.400 3.200-8 3.200S4 13.800 4 12zm0 6.800c1.700 1.300 4.700 2 8 2s6.300-.7 8-2v4c0 1.800-3.400 3.200-8 3.200s-8-1.400-8-3.200z"/></svg>Dataset (review version)</a>
+</nav>
+<p class="cap" style="margin-top:16px;text-align:center">The updated arXiv version, matching this benchmark, is coming soon.</p>
+<div class="logos">
+<img class="sutd" src="static/logos/sutd.svg" alt="Singapore University of Technology and Design">
+<img class="vnu" src="static/logos/vnu.svg" alt="Vietnam National University, Ho Chi Minh City">
+<img class="uit" src="static/logos/uit.svg" alt="University of Information Technology, VNU-HCM">
+<img class="astar" src="static/logos/astar.png" alt="Agency for Science, Technology and Research, Singapore">
+</div>
+<div class="view">
+<div class="cmp" id="cmp"><img id="a" src="static/pairs/sa_flowers_clean.jpg" alt="Clean training image"><img id="b" class="top" src="static/pairs/sa_flowers_poisoned.jpg" alt="Poisoned training image"><span class="tag c">Clean</span><span class="tag p">Poisoned</span><div class="rule"></div><input id="pos" type="range" min="0" max="100" step="0.5" value="50" aria-label="Move between the clean and the poisoned image"></div>
+<div class="picks" id="picks"></div>
+<p class="cap">Drag to compare. StealthAttack pastes an object into a training view. Poison-Splat adds noise of at most 16/255 per pixel, which is hard to see. Images from Mip-NeRF 360 and Tanks and Temples.</p>
+</div>
+</div></section>
+
+<section id="abstract"><div class="wrap">
+<div class="abs"><h2>Abstract</h2><p>3D Gaussian Splatting (3DGS) has rapidly emerged as a leading representation for real-time novel view synthesis, but recent work has shown that it is vulnerable to diverse poisoning attacks, including illusory object injection, computation cost amplification, and post hoc model watermarking. Despite this expanding threat surface, existing studies primarily focus on attack success, while defense and detection remain underexplored. From a detection perspective, a key challenge and opportunity arise from the multi-stage nature of the 3DGS reconstruction pipeline, which produces heterogeneous intermediate representations. Importantly, forensic signals for detecting poisoning are inherently stage dependent: an attack introduced at one stage may produce signals that emerge only at later stages or become more detectable as the pipeline progresses. This motivates a stage-wise view of detectability that goes beyond single-stage evaluation. In this work, we introduce Poison-3DGS, a benchmark designed for stage-wise characterization of poisoning detection in 3DGS, comprising 100 diverse base scenes and 1,253 poisoned variants. Moving beyond attack-specific evaluation, Poison-3DGS systematically exposes the stage-specific representations naturally produced throughout the standard 3DGS reconstruction pipeline, including multi-view images, SfM-derived geometry, training dynamics, and the final Gaussian representation. This representation-centric design enables an attack-agnostic, stage-wise evaluation protocol that naturally accommodates existing and future poisoning attacks. Using this benchmark, we conduct the first systematic study of poisoning detectability across the 3DGS reconstruction pipeline. Our study reveals that the stage where an attack is introduced is not necessarily the stage where it is most detectable. Instead, downstream reconstruction transforms attack effects into stage-specific forensic signals whose detectability varies substantially across stages and attack types. Overall, Poison-3DGS provides a principled benchmark and the first systematic characterization of stage-dependent detectability in 3DGS, establishing a foundation for future research on robust and reliable 3DGS systems.</p></div>
+<dl class="facts"><div><dd>100</dd><dt>clean base scenes</dt></div><div><dd>1,253</dd><dt>poisoned variants</dt></div><div><dd>5</dd><dt>attacks</dt></div><div><dd>15</dd><dt>detectors</dt></div></dl>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap mid">
+<h2>Four stages, four chances to catch an attack</h2>
+<p class="lead">Each stage of the 3DGS pipeline produces a different artifact. We score detectors on each one, without telling them which attack to expect.</p>
+<div class="fig"><img src="static/pipeline.png" width="1608" height="480" alt="The four stages of the 3DGS pipeline. S1: multi-view RGB images. S2: multi-view geometry and sparse point cloud from COLMAP. S3: training dynamics. S4: final Gaussian parameters."></div>
+</div></section>
+
+<section class="navy" id="findings"><div class="wrap">
+<h2>Where an attack enters is not always where it shows</h2>
+<p class="lead">AUROC of the best detector at each stage. Poison-Splat perturbs the input images, yet it is easiest to detect in the final model.</p>
+<svg id="plot" role="img" aria-label="Best AUROC by stage. StealthAttack: 0.837, 0.878, 0.728, 0.657 for S1 to S4. Poison-Splat: 0.540, 0.526, 0.579, 0.707. At S4 only: GaussTrap 0.798, 3D-GSW 0.566, GuardSplat 0.483."></svg>
+<p class="cap" style="margin-left:0">Ringed points are stages where the attack is injected. An AUROC of 0.5 is chance.</p>
+<div class="finds">
+<div><h3>No single stage wins</h3><p>StealthAttack is best detected at S2, from its point cloud. Poison-Splat is best detected at S4.</p></div>
+<div><h3>Injection and detection decouple</h3><p>Poison-Splat enters at S1, where the best AUROC is 0.540. It rises to 0.707 at S4.</p></div>
+<div><h3>Detectors transfer unevenly</h3><p>SplatFormer reaches 0.798 on GaussTrap. On GuardSplat, every S4 detector stays near chance.</p></div>
+</div></div></section>
+
+<section id="attacks"><div class="wrap">
+<h2>Five attacks, from visible objects to hidden watermarks</h2>
+<ul class="atk">
+<li><b>StealthAttack</b><span class="d">Inserts an illusory object that appears from a target view</span><span class="w">Injected at S1 to S3</span><em>220 variants</em></li>
+<li><b>Poison-Splat</b><span class="d">Perturbs images so that training needs far more Gaussians</span><span class="w">Injected at S1</span><em>264 variants</em></li>
+<li><b>GaussTrap</b><span class="d">Fine-tunes a trained model to show new content from a target view</span><span class="w">Injected at S4</span><em>252 variants</em></li>
+<li><b>3D-GSW</b><span class="d">Embeds a watermark message in the Gaussian parameters</span><span class="w">Injected at S4</span><em>254 variants</em></li>
+<li><b>GuardSplat</b><span class="d">Hides a message in the spherical-harmonic color channels</span><span class="w">Injected at S4</span><em>263 variants</em></li>
+</ul>
+<div class="fig"><img src="static/examples.jpg" width="1452" height="1074" loading="lazy" alt="Clean and poisoned examples for StealthAttack, GaussTrap, Poison-Splat, 3D-GSW and GuardSplat, with amplified difference images for the last three."></div>
+</div></section>
+
+<section id="results" style="padding-top:0"><div class="wrap">
+<h2>Results for all 15 detectors</h2>
+<p class="lead">Scene-level AUROC, higher is better. The best detector for each attack is in red.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="AUROC table"><table><thead><tr><th>Stage</th><th>Detector</th><th>StealthAttack</th><th>Poison-Splat</th><th>GaussTrap</th><th>3D-GSW</th><th>GuardSplat</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="cap" style="margin-left:0">A dash means the attack leaves no artifact at that stage, or the detector does not apply. No detector is trained on poisoned samples.</p>
+</div></section>
+
+<section id="cite" style="padding-top:0"><div class="wrap">
+<h2>Citation</h2>
+<pre id="bib">@inproceedings{buihuynh2027poison3dgs,
+  title     = {Characterizing Detectability in 3DGS Poisoning: A Stage-wise Benchmark},
+  author    = {Bui-Huynh, Quoc-Anh and Ngo, Thanh Duc and Geng, Xue and Xu, Kaixin and
+               Zhe, Wang and Yang, Xulei and Cheung, Ngai-Man},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</pre>
+<button class="copy" type="button" id="copy">Copy BibTeX</button>
+</div></section>
+</main>
+<footer><div class="wrap">Poison-3DGS, ICLR 2027. Logos belong to their institutions.</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const P=[['sa_flowers','StealthAttack','Cat by flowers',50],['sa_stump','StealthAttack','Bird on stump',34],['sa_counter','StealthAttack','Cat on counter',44],['sa_truck','StealthAttack','Mushroom',55],['ps_kitchen','Poison-Splat','Noise, kitchen',50],['ps_garden','Poison-Splat','Noise, garden',50]];
+const cmp=$('cmp'),pos=$('pos'),move=()=>cmp.style.setProperty('--x',pos.value+'%');
+$('picks').innerHTML=P.map((p,i)=>`<button type="button" id="p${i}" aria-pressed="${!i}"><img src="static/pairs/${p[0]}_poisoned.jpg" alt="">${p[1]}<br>${p[2]}</button>`).join('');
+P.forEach((p,i)=>$('p'+i).onclick=()=>{$('a').src=`static/pairs/${p[0]}_clean.jpg`;$('b').src=`static/pairs/${p[0]}_poisoned.jpg`;pos.value=p[3];move();P.forEach((_,j)=>$('p'+j).setAttribute('aria-pressed',j===i))});
+pos.oninput=move;
+
+const L=[['StealthAttack',[.837,.878,.728,.657],[0,1,2],'#ffffff'],['Poison-Splat',[.540,.526,.579,.707],[0],'#ff9a85'],['GaussTrap',[,,,.798],[3],'#a9bbe8'],['3D-GSW',[,,,.566],[3],'#a9bbe8'],['GuardSplat',[,,,.483],[3],'#a9bbe8']];
+const svg=$('plot');
+const draw=()=>{
+ const w=svg.clientWidth,h=430,sm=w<620,l=38,r=sm?104:184,t=20,b=46,X=i=>l+26+(w-l-r-26)*i/3,Y=v=>t+(h-t-b)*(.95-v)/.5;
+ let o='';
+ for(const g of[.5,.6,.7,.8,.9])o+=`<line x1="${l}" x2="${w-r+14}" y1="${Y(g)}" y2="${Y(g)}" stroke="${g===.5?'#c3cde4':'#2f4376'}" ${g===.5?'stroke-dasharray="5 5"':''}/><text x="0" y="${Y(g)+5}" fill="#c3cde4" font-size="14">${g.toFixed(1)}</text>`;
+ (sm?['S1','S2','S3','S4']:['S1: Data','S2: 3D information','S3: Training','S4: Final model']).forEach((s,i)=>o+=`<text x="${X(i)}" y="${h-12}" fill="#fff" font-size="15" text-anchor="middle">${s}</text>`);
+ for(const[n,v,inj,c]of L){
+  const pts=v.map((y,i)=>[X(i),Y(y),y,i]).filter(p=>p);
+  if(pts.length>1)o+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
+  for(const[x,y,q,i]of pts){
+   if(inj.includes(i))o+=`<circle cx="${x}" cy="${y}" r="11" fill="#0f2350" stroke="${c}" stroke-width="1.8"/>`;
+   o+=`<circle cx="${x}" cy="${y}" r="5.5" fill="${c}"/>`;
+   o+=i===3?`<text x="${x+19}" y="${y+5}" fill="${c}" font-size="${sm?13:15}" font-weight="500">${sm?'':q.toFixed(3)+' '}${n}</text>`:`<text x="${x+(i===2?(n==="StealthAttack"?16:-16):0)}" y="${y-19}" fill="${c}" font-size="15" font-weight="500" text-anchor="middle">${q.toFixed(3)}</text>`;
+  }
+ }
+ svg.innerHTML=o;
+};
+draw();const ro=new ResizeObserver(draw);ro.observe(svg);
+
+const T=[['S1','SoftPatch+',.837,.459],['S1','SparseViT',.773,.540],['S1','MVSS-Net',.707,.318],['S1','IML-ViT',.701,.427],['S2','MET3R',.744,.521],['S2','VGGT',.635,.464],['S2','MV-DUSt3R+',.486,.526],['S2','NoPoSplat',.508,.314],['S2','Sonata',.878],['S2','Concerto',.833],['S3','GradNorm-style',.728,.579],['S3','Spectral-style',.568,.550],['S4','SplatFormer',.657,.707,.798,.566,.460],['S4','Gaussian-MAE',.514,.657,.712,.506,.478],['S4','SceneSplat',.582,.520,.489,.497,.483]];
+const C=[2,3,4,5,6],best=C.map(c=>Math.max(...T.map(r=>r[c]||0)));
+$('tb').innerHTML=T.map((r,i)=>`<tr class="${i&&T[i-1][0]!==r[0]?'s':''}"><td class="st">${r[0]}</td><td>${r[1]}</td>`+C.map((c,k)=>r[c]?`<td class="${r[c]===best[k]?'top':''}">${r[c].toFixed(3)}</td>`:'<td class="x">–</td>').join('')+'</tr>').join('');
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('bib').textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren($('bib'));b.textContent='Selected, press Ctrl+C'}};
+}
+</script>
+</body>
+</html>
